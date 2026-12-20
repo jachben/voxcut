@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stáhnout Woxcut pro Windows, Mac, Linux a telefon</title>
+<meta name="description" content="Stáhni si Woxcut. Instalátor pro Windows, macOS a Linux, aplikace na plochu pro Android a iPhone. Přepis řeči běží přímo v zařízení.">
+<link rel="canonical" href="https://jachben.github.io/voxcut/stahnout.html">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Stáhnout Woxcut"><meta property="og:image" content="https://jachben.github.io/voxcut/web/og.png"><meta property="og:locale" content="cs_CZ">
+<link rel="stylesheet" href="web/styles.css">
+<style>
+.st{padding:56px 0 88px}
+.st .wrap{max-width:860px}
+.st section{padding:0;border:0;margin:0}.st section.hl{margin:34px 0 0;padding:28px;border:1px solid var(--line2)}
+.st h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 12px}
+.st h2{font-size:24px;letter-spacing:-.02em;margin:64px 0 18px}
+.hl{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:34px 0 0;padding:28px;border:1px solid var(--line2);border-radius:20px;background:var(--bg2)}
+.hl img{width:84px;height:84px;border-radius:20px}
+.hl .btn{font-size:17px;padding:15px 26px;min-height:52px}
+.hl p{margin:10px 0 0;color:var(--muted);font-size:15px}
+.kroky{margin:0;padding:0;list-style:none;counter-reset:k;display:grid;gap:10px}
+.kroky li{counter-increment:k;display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.kroky li::before{content:counter(k);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#7466f0;color:#fff;font-weight:700;font-size:14px}
+.kroky li.hot{opacity:.45}.kroky li.ted{border-color:#7466f0}
+.kroky svg{display:inline-block;vertical-align:-5px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sys{display:grid;gap:10px}
+.sys a{display:grid;grid-template-columns:34px 1fr auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);text-decoration:none;min-height:64px}
+.sys a:hover{border-color:var(--line2);background:var(--bg3)}
+.sys svg{width:28px;height:28px;fill:currentColor}
+.sys b{display:block}.sys small{color:var(--muted);font-size:14px}
+.sys .stah{color:var(--accent2);font-weight:600;font-size:15px}
+.sou{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dim);overflow-wrap:anywhere;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:560px){.st section.hl{grid-template-columns:1fr;padding:22px}.hl .btn{width:100%}.sys a{grid-template-columns:30px 1fr;gap:12px}.sys .stah{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="web/"><img src="app-icon-192.png" width="30" height="30" alt="" style="border-radius:8px"><span>Wox<b>cut</b></span></a>
+  <nav class="nav"><a href="web/#funkce">Funkce</a><a href="web/#cenik">Ceník</a><a href="web/kontakt.html">Kontakt</a></nav>
+</div></header>
+<main class="st"><div class="wrap">
+  <h1>Stáhnout Woxcut</h1>
+  <p class="lead" style="margin:0">Nainstaluje se jako každá jiná aplikace. Řeč přepisuje přímo v tvém zařízení, videa nikam neposílá.</p>
+
+  <section class="hl" id="hlavni">
+    <img src="app-icon-192.png" alt="">
+    <div><a class="btn primary" id="tl" href="#vse">Stáhnout aplikaci</a><p id="info">Vyber svůj systém níž.</p></div>
+  </section>
+
+  <section id="navod" hidden><h2 id="navodH"></h2><ol class="kroky" id="kroky"></ol></section>
+
+  <section id="vse"><h2>Všechny systémy</h2><div class="sys" id="sys"></div></section>
+
+  <section><h2>Dobré vědět</h2><div class="faq">
+    <details><summary>Proč počítač při první instalaci varuje?</summary><p>Woxcut zatím nemá placený podpis od Applu a Microsoftu, proto systém vydavatele nezná. Stahuj ho jen odsud. Kontrolní součty souborů jsou níž.</p></details>
+    <details><summary>Co se stáhne při prvním spuštění?</summary><p>Přepisovač řeči. Aplikace ti ukáže jeho velikost a průběh, stahování jde pozastavit. Od té doby přepis funguje i bez internetu.</p></details>
+    <details><summary>Potřebuju účet?</summary><p>Ne. Bez účtu zpracuješ 5 videí měsíčně, každé do 2 minut. S účtem platí tvůj tarif.</p></details>
+    <details><summary>Jak se aplikace aktualizuje?</summary><p>Sama ti nabídne novou verzi. Projekty i nastavení zůstanou.</p></details>
+    <details><summary>Kontrolní součty souborů (SHA-256)</summary><div class="sou" id="soucty"></div></details>
+  </div></section>
+</div></main>
+<script>
+const V = {"verze":"1.0.0","poznamka":"První samostatná verze Woxcutu pro počítač i telefon.","soubory":{"windows":{"url":"https://github.com/jachben/voxcut/releases/download/v1.0.0/Woxcut-1.0.0-windows.exe","bajty":187355353,"sha256":"67d2fb421b6f7e427f6d7b5f86605f4810b3a33f0d7060dd9c011722883adc23"},"mac":{"url":"https://github.com/jachben/voxcut/releases/download/v1.0.0/Woxcut-1.0.0-mac.dmg","bajty":296802145,"sha256":"c14e9e25318cbe7f50399b6c2424c02e509e508f1b564f8fd6d45a17703d10e3"},"linux":{"url":"https://github.com/jachben/voxcut/releases/download/v1.0.0/Woxcut-1.0.0-linux.AppImage","bajty":214017458,"sha256":"5fc5089eb9f8e0c14b956eaae2234267fc7461f77c0ead58a1b6955917de37be"}}};
+const $ = s => document.querySelector(s), ua = navigator.userAgent;
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+const sys = ios ? 'ios' : android ? 'android' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : '';
+const mb = b => `${Math.round(b / 1e6)} MB`;
+const IK = {
+  windows: '<svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>',
+  mac: '<svg viewBox="0 0 24 24"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-6v2h2.5v1.5h-9V19H10v-2H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4zm.2 1.7v9.6h15.6V5.7z"/></svg>',
+  linux: '<svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zm1.8 1.8v12.4h14.4V5.800zM6.500 8l1.200-1.200L11.900 11l-4.200 4.200L6.500 14l3-3zM12 14h5v1.700h-5z"/></svg>',
+  telefon: '<svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm-.2 2v13.500h8.400V4zM11 19v1.200h2V19z"/></svg>'
+};
+const SDILET = '<svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg>';
+const NAZEV = { windows: 'Windows', mac: 'macOS', linux: 'Linux', android: 'Android', ios: 'iPhone a iPad' };
+const POPIS = { windows: 'Windows 10 a 11, 64bitový', mac: 'macOS 13 a novější, Apple i Intel', linux: 'AppImage, 64bitový' };
+const NAVOD = {
+  windows: ['Otevři stažený soubor ve složce Stažené soubory.', 'Když se ukáže modré okno „Systém Windows ochránil váš počítač“, klikni na <b>Další informace</b> a pak <b>Přesto spustit</b>.', 'Projdi instalaci. Woxcut najdeš na ploše i v nabídce Start.'],
+  mac: ['Otevři stažený soubor a přetáhni Woxcut do složky <b>Aplikace</b>.', 'Spusť Woxcut ze složky Aplikace. Mac napoprvé napíše, že ho nemůže ověřit. Okno zavři.', 'Otevři <b>Nastavení systému → Soukromí a zabezpečení</b>, sjeď dolů a klikni <b>Přesto otevřít</b>. Stačí to jednou.'],
+  linux: ['Klikni na stažený soubor pravým tlačítkem a ve <b>Vlastnostech</b> povol spouštění.', 'Otevři ho dvojklikem. Kdyby se neotevřel, doinstaluj balíček <b>libfuse2</b>.'],
+  android: ['Klepni na <b>Nainstalovat Woxcut</b>.', 'Potvrď <b>Instalovat</b>. Když se okno neukáže, otevři v Chromu nabídku <b>⋮</b> a vyber <b>Přidat na plochu</b>.', 'Otevři Woxcut novou ikonou na ploše.'],
+  ios: [`V Safari klepni na <b>Sdílet</b> ${SDILET}. V novějším iOS je schované pod <b>⋯</b>.`, 'Sjeď dolů a vyber <b>Přidat na plochu</b>.', 'Potvrď <b>Přidat</b> a otevři Woxcut jeho ikonou.']
+};
+const apk = V.soubory.android;
+if (apk) { NAVOD.android = ['Klepni na <b>Stáhnout aplikaci</b> a soubor otevři.', 'Telefon se zeptá, jestli smí prohlížeč instalovat aplikace. Povol to a potvrď <b>Instalovat</b>.', 'Otevři Woxcut novou ikonou.']; }
+const radek = (k, ik, href, popis, tl) => `<a href="${href}"${/releases/.test(href) ? ' data-soubor' : ''} data-s="${k}">${ik}<span><b>${NAZEV[k]}</b><small>${popis}</small></span><span class="stah">${tl}</span></a>`;
+$('#sys').innerHTML = ['windows', 'mac', 'linux'].filter(k => V.soubory[k]).map(k => radek(k, IK[k], V.soubory[k].url, `${POPIS[k]} · verze ${V.verze} · ${mb(V.soubory[k].bajty)}`, 'Stáhnout')).join('')
+  + radek('android', IK.telefon, apk ? apk.url : 'app/?instalovat', apk ? `Android 10 a novější · verze ${V.verze} · ${mb(apk.bajty)}` : `Aplikace na plochu z Chromu · verze ${V.verze}`, apk ? 'Stáhnout' : 'Nainstalovat')
+  + radek('ios', IK.telefon, 'app/?instalovat', `Aplikace na plochu ze Safari · verze ${V.verze}`, 'Nainstalovat');
+$('#soucty').innerHTML = Object.entries(V.soubory).map(([k, s]) => `${NAZEV[k]}: ${s.sha256}`).join('<br>');
+function navod(k) { $('#navodH').textContent = `Jak na to: ${NAZEV[k]}`; $('#kroky').innerHTML = NAVOD[k].map(t => `<li><span>${t}</span></li>`).join(''); $('#navod').hidden = false; }
+if (sys) {
+  const a = $(`#sys [data-s="${sys}"]`), s = V.soubory[sys];
+  $('#tl').href = a.getAttribute('href'); $('#tl').textContent = s ? `Stáhnout pro ${NAZEV[sys]}` : 'Nainstalovat Woxcut';
+  $('#info').textContent = s ? `${POPIS[sys] || 'Android 10 a novější'} · verze ${V.verze} · ${mb(s.bajty)}` : `Přidá se na plochu a otevře se bez lišt prohlížeče · verze ${V.verze}`;
+  if (s) $('#tl').dataset.soubor = ''; navod(sys);
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-s],#tl'); if (!a || a.getAttribute('href') === '#vse') return; const k = a.dataset.s || sys; navod(k); if ('soubor' in a.dataset) setTimeout(() => $('#navod').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); });
+</script>
+</body>
+</html>
