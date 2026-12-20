@@ -48,6 +48,14 @@ export async function vytvor({ platforma, fetch: sit }) {
     const h = await d.getFileHandle(k, { create: true }); if (!h.createWritable) { await d.removeEntry(k); return; }
     const w = await h.createWritable(); await file.stream().pipeTo(w);
   }
+  // novější Android tohle otevírání nabízí, ale přístup k souboru po restartu zmizí; v telefonu proto vždy platí vlastní kopie
+  if (APKA || window.WOXCUT.telefon) {
+    window.showOpenFilePicker = undefined;
+    // telefon před prvním spuštěním ukazuje šedou ikonu nebo černou plochu místo prvního záběru
+    const PRAZDNY = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    document.addEventListener('loadstart', e => { if (e.target.tagName === 'VIDEO' && !e.target.poster) e.target.poster = PRAZDNY; }, true);
+    document.addEventListener('loadeddata', e => { const v = e.target; if (v.tagName === 'VIDEO' && v.paused && v.currentTime === 0) v.currentTime = 0.001; }, true);
+  }
   if (!window.showOpenFilePicker) window.WOXCUT.otevreno = f => { setTimeout(() => uloz(f).catch(() => {}), 3000); };
 
   // ---- hotové soubory: video do galerie, ostatní přes nabídku sdílení
@@ -73,9 +81,11 @@ export async function vytvor({ platforma, fetch: sit }) {
     HTMLAnchorElement.prototype.click = function () { if (this.download && this.href.startsWith('blob:')) proved(this); else klik.call(this); };
     document.addEventListener('click', e => { const a = e.target.closest?.('a'); if (!a) return; if (a.download && a.href.startsWith('blob:')) { e.preventDefault(); proved(a); } else if (/^https:/.test(a.href) && new URL(a.href).origin !== location.origin) { e.preventDefault(); P.App && N ? N.otevriWeb({ url: a.href }) : window.open(a.href, '_system'); } }, true);
     // dlouhé video se při exportu zapisuje rovnou do úložiště, ne do paměti
+    // do galerie jde až po úspěšném konci: knihovna soubor zavírá i při chybě a zrušení, a pak je prázdný nebo neúplný
+    let hotovy = null; window.__poExportu = async ok => { const h = hotovy; hotovy = null; try { if (ok && h) await predej(await h.h.getFile(), h.jmeno); } finally { await (await navigator.storage.getDirectory()).removeEntry('export.tmp').catch(() => {}); } };
     if (window.FileSystemFileHandle?.prototype.createWritable) window.showSaveFilePicker = async o => {
-      const d = await navigator.storage.getDirectory(), h = await d.getFileHandle('export.tmp', { create: true });
-      return { createWritable: async () => { const w = await h.createWritable(); return new WritableStream({ write: c => w.write(c), abort: () => w.abort(), close: async () => { await w.close(); await predej(await h.getFile(), o.suggestedName); await d.removeEntry('export.tmp').catch(() => {}); } }); } };
+      hotovy = null; const d = await navigator.storage.getDirectory(), h = await d.getFileHandle('export.tmp', { create: true });
+      return { createWritable: async () => { const w = await h.createWritable(); return new WritableStream({ write: c => w.write(c), abort: () => w.abort(), close: async () => { await w.close(); hotovy = { h, jmeno: o.suggestedName }; } }); } };
     };
     // obrazovka zůstane rozsvícená, dokud běží přepis nebo export
     let sviti = false; setInterval(() => { const q = s => document.querySelector(s), b = !!q('#btnTranscribe')?.disabled || !!q('#exportModal') && !q('#exportModal').hidden && !q('#exRunning').hidden || !!q('#formatModal') && !q('#formatModal').hidden && !q('#fmBezi').hidden; if (b !== sviti) { sviti = b; trezor?.nezhasinat({ ano: b }); } }, 1000);

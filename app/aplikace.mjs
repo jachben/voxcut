@@ -85,28 +85,8 @@ window.__aplikace = { aktualizace, nabidniModel };
 
 /* ---- webová aplikace: instalace a nová verze ---- */
 const samostatne = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
-let nabidka = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); nabidka = e; });
-addEventListener('appinstalled', () => { nabidka = null; A.toast('Woxcut je nainstalovaný.'); if (!stranka.hidden) nactiStranku(); });
-async function nainstaluj() {
-  if (nabidka) { const n = nabidka; nabidka = null; n.prompt(); return; }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, safari = !ios && /Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent);
-  const sdilet = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg>';
-  const kroky = ios ? [`Klepni na <b>Sdílet</b> ${sdilet}. V novějším iOS je schované pod <b>⋯</b>.`, 'Sjeď dolů a vyber <b>Přidat na plochu</b>.', 'Potvrď <b>Přidat</b> a otevři Woxcut jeho ikonou.'] : safari ? ['V horní liště otevři nabídku <b>Soubor</b>.', 'Vyber <b>Přidat do Docku</b> a potvrď.'] : ['Otevři nabídku prohlížeče <b>⋮</b>.', 'Vyber <b>Nainstalovat aplikaci</b> nebo <b>Přidat na plochu</b>.', 'Potvrď a otevři Woxcut jeho ikonou.'];
-  const d = document.createElement('div'); d.className = 'modal ap-okno'; let k = 0;
-  const kresli = () => { d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h2>Přidat Woxcut na plochu</h2><p>Krok ${k + 1} z ${kroky.length}</p><p style="font-size:17px;line-height:1.5;color:var(--text);margin:14px 0">${kroky[k]}</p><div class="ap-dole"><button class="btn">${k ? 'Zpět' : 'Zavřít'}</button><button class="btn primary">${k < kroky.length - 1 ? 'Další krok' : 'Hotovo'}</button></div></div>`;
-    const [a, b] = d.querySelectorAll('button'); a.onclick = () => { if (k) { k--; kresli(); } else d.remove(); }; b.onclick = () => { if (k < kroky.length - 1) { k++; kresli(); } else d.remove(); }; };
-  kresli(); document.body.appendChild(d);
-}
-// příchod ze stránky ke stažení (…/app/?instalovat): rovnou nabídka instalace
-if (W.platforma === 'web' && new URLSearchParams(location.search).has('instalovat')) {
-  if (samostatne()) history.replaceState(null, '', './');
-  else (async () => {
-    for (let i = 0; i < 40 && (!nabidka || !crossOriginIsolated); i++) await new Promise(r => setTimeout(r, 150));
-    history.replaceState(null, '', './'); if (!nabidka) return nainstaluj();
-    const d = document.createElement('div'); d.className = 'modal ap-okno'; d.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h2>Nainstalovat Woxcut</h2><p>Dostane vlastní ikonu a otevře se bez lišt prohlížeče.</p><div class="ap-dole"><button class="btn">Teď ne</button><button class="btn primary">Nainstalovat</button></div></div>';
-    const [a, b] = d.querySelectorAll('button'); a.onclick = () => d.remove(); b.onclick = () => { d.remove(); nainstaluj(); }; document.body.appendChild(d);
-  })();
-}
+addEventListener('appinstalled', () => { A.toast('Woxcut je nainstalovaný.'); if (!stranka.hidden) nactiStranku(); });
+const nainstaluj = () => { location.href = '../stahnout.html'; };   // opravdová aplikace ze stránky ke stažení
 if (W.platforma === 'web' && 'serviceWorker' in navigator) (async () => {
   const reg = await navigator.serviceWorker.ready.catch(() => null); if (!reg) return;
   const pracuje = () => !!$('#btnTranscribe')?.disabled || !$('#exportModal').hidden || !$('#formatModal').hidden;
@@ -135,7 +115,7 @@ async function nactiStranku() {
   ${W.desktop ? `<h2>Soubory</h2><div class="ukarta"><div class="ur"><div><b>Hotová videa</b><small>${esc(i.knihovna)}</small></div><button class="btn sm" id="apSlozka">Otevřít</button></div><div class="ur"><div><b>Místo na disku</b><small id="apMisto">Počítám…</small></div><button class="btn sm ghost" id="apUklid">Uklidit dočasné soubory</button></div></div>` : ''}
   <h2>Aplikace</h2>
   <div class="ukarta"><div class="ur"><div><b>Woxcut ${esc(i.verze)}</b><small id="apAkt">${W.platforma === 'web' ? 'Aktualizuje se sám' : 'Nové verze se hledají při spuštění'}</small></div>${W.platforma === 'ios' ? '' : '<button class="btn sm" id="apAktBtn">Zkontrolovat aktualizace</button>'}</div>
-  ${W.platforma === 'web' && !samostatne() ? `<div class="ur"><div><b>Nainstalovat aplikaci</b><small>Vlastní ikona a okno bez lišt prohlížeče</small></div><button class="btn sm primary" id="apInst">Nainstalovat</button></div>` : ''}
+  ${W.platforma === 'web' && !samostatne() ? `<div class="ur"><div><b>Aplikace Woxcut</b><small>Pro Windows, Mac, Linux a Android</small></div><button class="btn sm primary" id="apInst">Stáhnout</button></div>` : ''}
   <div class="ur"><div><b>Licence</b><small>Použité knihovny, písma a přepisovače</small></div><button class="btn sm ghost" id="apLic">Zobrazit</button></div></div>
   <h2>Co potřebuje internet</h2>
   <ul class="ukarta ap-seznam"><li><b>Bez internetu:</b> přepis, úpravy, styly, efekty i export.</li><li><b>S internetem:</b> první stažení přepisovače, přihlášení, platby a aktualizace.</li></ul>`;

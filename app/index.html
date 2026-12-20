@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#101114">
-<script>window.WOXCUT_VERZE = "1.0.0";</script>
+<script>window.WOXCUT_VERZE = "1.0.1";</script>
 <script src="start-web.js"></script>
 <link rel="stylesheet" href="aplikace.css">
 <script>
@@ -5212,13 +5212,13 @@ async function zmenFormat() {
   try {
     const input = new MB.Input({ source: new MB.BlobSource(S.file), formats: MB.ALL_FORMATS });
     const bitrate = Math.round(clamp(Math.max((S.meta.bitrate || 0) * 1.5, v.W * v.H * (S.meta.fps || 30) * 0.15), 4e6, 120e6));
-    const codec = await MB.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: v.W, height: v.H, bitrate });
+    const { codec, ...jakKodovat } = await vyberKodek(v.W, v.H, bitrate);
     if (!codec) throw new Error('Tohle zařízení video v takové velikosti neumí zapsat.');
     const cv = new OffscreenCanvas(v.W, v.H), ctx = cv.getContext('2d', { alpha: false });
     ctx.imageSmoothingQuality = 'high';
     const umisti = (sw, sh, jak) => { const k = jak === 'cover' ? Math.max(v.W / sw, v.H / sh) : Math.min(v.W / sw, v.H / sh); return [(v.W - sw * k) / 2, (v.H - sh * k) / 2, sw * k, sh * k]; };
     const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: ven.target instanceof MB.BufferTarget ? 'in-memory' : false }), target: ven.target });
-    konv = await MB.Conversion.init({ input, output, video: { codec, bitrate, forceTranscode: true, hardwareAcceleration: 'prefer-hardware', processedWidth: v.W, processedHeight: v.H,
+    konv = await MB.Conversion.init({ input, output, video: { codec, bitrate, forceTranscode: true, ...jakKodovat, processedWidth: v.W, processedHeight: v.H,
       process: smp => {
         const w = smp.displayWidth, h = smp.displayHeight;
         if (v.okraj === 'rozmaz') {
@@ -5227,6 +5227,7 @@ async function zmenFormat() {
         } else smp.draw(ctx, ...umisti(w, h, 'cover'));
         return cv;
       } } });
+    hlidejObraz(konv);
     if (!konv.isValid) throw new Error('Tohle video převést nejde.');
     fmBezi = konv; $('#fmStop').onclick = () => konv.cancel().catch(() => {});
     konv.onProgress = p => fmPostup(`Převádím na ${v.pomer}… ${Math.round(p * 100)} %`, p);
@@ -8778,6 +8779,31 @@ async function pridejZvuk(blob, buf, target, mov, delka) {
   ]);
   await out.finalize();
 }
+/** Některé telefony a počítače neumí zapsat H.264 v profilu High, ale Main nebo Baseline ano. Knihovna zkouší jen High,
+    proto se tady v takovém případě potichu vymění za nejbližší profil, který zařízení opravdu podporuje. */
+if (window.VideoEncoder && !VideoEncoder.__profily) {
+  const umi = VideoEncoder.isConfigSupported.bind(VideoEncoder), nastav = VideoEncoder.prototype.configure, nahrady = new Map();
+  const klic = c => [c.codec, c.width, c.height, c.hardwareAcceleration || ''].join('|');
+  VideoEncoder.__profily = true;
+  VideoEncoder.isConfigSupported = async c => {
+    const r = await umi(c); if (r.supported || !/^avc1\.6400/i.test(c.codec || '')) return r;
+    const u = c.codec.slice(-2), urovne = [u, ...['1f', '28', '2a', '32', '33', '34'].filter(x => parseInt(x, 16) > parseInt(u, 16))];
+    for (const profil of ['4d00', '4200']) for (const x of urovne) {
+      const codec = `avc1.${profil}${x}`; if ((await umi({ ...c, codec }).catch(() => ({}))).supported) { nahrady.set(klic(c), codec); return { supported: true, config: c }; }
+    }
+    return r;
+  };
+  VideoEncoder.prototype.configure = function (c) { const n = nahrady.get(klic(c)); return nastav.call(this, n ? { ...c, codec: n } : c); };
+}
+/** Vybere, jak zařízení video zapíše: H.264 má přednost (přehraje se všude), nejdřív přes grafický čip, pak i bez něj. */
+async function vyberKodek(width, height, bitrate) {
+  for (const codec of ['avc', 'hevc', 'vp9', 'av1']) for (const hardwareAcceleration of ['prefer-hardware', 'no-preference'])
+    if (await MB.canEncodeVideo(codec, { width, height, bitrate, hardwareAcceleration })) return { codec, hardwareAcceleration };
+  return { codec: null };
+}
+/** Export bez obrazu nikdy nesmí vypadat jako hotový. */
+const hlidejObraz = k => { const v = k.discardedTracks.find(d => d.track.type === 'video'); if (v) throw new Error('Tohle zařízení obraz videa neumí zpracovat (' + v.reason + ').'); };
+
 async function runExport() {
   if (S.zvuk && !S.zvuk.file) { toast(`Chybí soubor se zvukem „${S.zvuk.name}“. Vyber ho znovu tlačítkem Zvuk z jiného videa.`, true, 7000); return; }
   if (S.style.lowerFirst) await warmNames();
@@ -8822,7 +8848,7 @@ async function runExport() {
     // zvětšení obrazu nepřidá detail, proto datový tok neroste s druhou mocninou zvětšení
     const efPix = Math.min(W * H, srcW * srcH * Math.max(1, k));
     const bitrate = Math.round(Math.min(200e6, Math.max(src * (quality === 'max' ? 2 : 1.25), efPix * fps * floorBpp, 2e6)));
-    const codec = await MB.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: W, height: H, bitrate });
+    const { codec, ...jakKodovat } = await vyberKodek(W, H, bitrate);
     if (!codec) throw new Error(`Prohlížeč neumí zakódovat video v rozlišení ${W}×${H}.`);
 
     // zvuk se vkládá až nakonec, když video žádný vlastní nemá, nebo má zvuk z jiného videa
@@ -8861,7 +8887,7 @@ async function runExport() {
       ...(vlozitZvuk ? { audio: { discard: true } } : sfxAudio),
       input, output,
       video: {
-        codec, bitrate, forceTranscode: true, hardwareAcceleration: 'prefer-hardware',
+        codec, bitrate, forceTranscode: true, ...jakKodovat,
         ...(W !== srcW || H !== srcH ? { width: W, height: H, fit: 'fill', processedWidth: W, processedHeight: H } : {}),
         ...(cil.fps ? { frameRate: cil.fps } : {}),
         process: async sample => {
@@ -8888,6 +8914,7 @@ async function runExport() {
         },
       },
     });
+    hlidejObraz(conversion);
     if (!conversion.isValid) {
       const why = conversion.discardedTracks.map(d => `${d.track.type}: ${d.reason}`).join(', ');
       throw new Error('Video nelze zpracovat (' + why + ').');
@@ -8912,11 +8939,13 @@ async function runExport() {
     } else {
       $('#exDownload').hidden = true;
       $('#exDoneTxt').textContent = `Video uloženo (${outName}) za ${fmtDur(secs)}.`;
+      await window.__poExportu?.(true);   // aplikace v telefonu teď hotový soubor předá do galerie
       markExported('video');
     }
   } catch (e) {
     console.error(e);
     try { await writable?.abort?.(); } catch {}
+    try { await window.__poExportu?.(false); } catch {}
     const canceled = e instanceof MB.ConversionCanceledError || /cancel/i.test(e?.message || '');
     $('#exRunning').hidden = true; $('#exDone').hidden = false; $('#exDownload').hidden = true;
     $('#exDoneTxt').textContent = canceled ? 'Export přerušen.' : 'Export selhal: ' + (e.message || e);
